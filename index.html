@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>中药柜位置查询</title>
     <style>
         * {
@@ -10,82 +10,75 @@
             padding: 0;
             box-sizing: border-box;
         }
+        html, body {
+            height: 100%;
+        }
         body {
             font-family: "微软雅黑", "PingFang SC", sans-serif;
             background-color: #f5f5f5;
-            padding: 20px 15px;
-        }
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            background-color: #fff;
-            padding: 25px 15px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-        h1 {
-            color: #333;
-            text-align: center;
-            font-size: 22px;
-            margin-bottom: 6px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #4CAF50;
-        }
-        .status-line {
-            text-align: center;
-            color: #4CAF50;
-            font-size: 13px;
-            margin: 6px 0 16px;
-        }
-        .status-line .num {
-            font-weight: bold;
-            font-size: 15px;
-        }
-        .input-area {
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            margin-bottom: 12px;
+            min-height: 100dvh;
+        }
+        /* 页面主体在窄屏下贴满全屏，宽屏仍居中 */
+        .page {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 640px;
+            margin: 0 auto;
+            flex: 1 1 auto;
+            min-height: 100dvh;
+        }
+
+        /* ── 顶部：吸顶搜索栏 ── */
+        .search-bar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #fff;
+            padding: 12px 12px 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .search-bar .icon {
+            flex: none;
+            font-size: 18px;
         }
         #herbInput {
+            flex: 1 1 auto;
             width: 100%;
-            padding: 14px 12px;
-            font-size: 16px;
-            border: 2px solid #ddd;
-            border-radius: 6px;
+            padding: 12px 14px;
+            font-size: 16px;               /* 16px 防 iOS 聚焦缩放 */
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
             outline: none;
-            transition: border-color 0.15s;
+            background: #fafafa;
+            transition: border-color 0.15s, background 0.15s;
         }
         #herbInput:focus {
             border-color: #4CAF50;
+            background: #fff;
         }
-        #searchBtn {
-            width: 100%;
-            padding: 12px;
-            font-size: 16px;
-            background-color: #4CAF50;
-            color: #fff;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-        #searchBtn:hover {
-            background-color: #45a049;
-        }
+
+        /* ── 中部：结果区，占满剩余高度，内部滚动 ── */
         .result-area {
-            min-height: 80px;
-            max-height: 60vh;
+            flex: 1 1 auto;
+            min-height: 120px;
             overflow-y: auto;
-            padding: 15px;
-            border: 1px solid #eee;
-            border-radius: 6px;
-            background-color: #f9f9f9;
-            margin-bottom: 15px;
             -webkit-overflow-scrolling: touch;
+            padding: 12px;
+            margin: 12px 12px 0;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
         }
         .result-item {
             font-size: 16px;
-            padding: 8px 0;
+            padding: 10px 2px;
             border-bottom: 1px dashed #eee;
             line-height: 1.6;
             display: flex;
@@ -112,7 +105,7 @@
         }
         .location-text {
             font-weight: bold;
-            font-size: 19px;
+            font-size: 20px;
             color: #e63946;
             margin-left: 5px;
         }
@@ -123,38 +116,60 @@
             border-radius: 10px;
             padding: 1px 8px;
             background: #fff;
+            flex: none;
+        }
+
+        /* ── 底部：标题 / 状态 / 使用说明 ── */
+        .bottom-info {
+            padding: 14px 16px 18px;
+            text-align: center;
+        }
+        .bottom-info h1 {
+            color: #333;
+            font-size: 17px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .status-line {
+            color: #4CAF50;
+            font-size: 13px;
+            margin: 5px 0 8px;
+        }
+        .status-line .num {
+            font-weight: bold;
+            font-size: 14px;
         }
         .tips {
-            color: #666;
-            font-size: 13px;
-            text-align: center;
-            line-height: 1.6;
+            color: #888;
+            font-size: 12px;
+            line-height: 1.7;
         }
         .tips b {
-            color: #333;
+            color: #4CAF50;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>中药柜位置查询</h1>
-        <div class="status-line">已加载 <span class="num" id="loadedCount">…</span> 味中药</div>
-
-        <div class="input-area">
-            <input type="text" id="herbInput" placeholder="输入中药名、拼音或首字母，如：麻黄 / mahuang / mh" autocomplete="off">
-            <button id="searchBtn">查询位置</button>
+    <div class="page">
+        <!-- 顶部：搜索栏吸顶 -->
+        <div class="search-bar">
+            <span class="icon">🔍</span>
+            <input type="search" id="herbInput" placeholder="输入中药名 / 拼音 / 首字母，如：麻黄、mh" autocomplete="off" enterkeyhint="search">
         </div>
 
+        <!-- 中部：结果区 -->
         <div class="result-area" id="result">
             <div class="result-item">请输入查询内容（支持中文 / 全拼 / 每个字首字母组合）</div>
         </div>
 
-        <div class="tips">
-            支持：<br>
-            1. 中文关键词（如 "麻黄"）<br>
-            2. 全拼（如 "mahuang"）<br>
-            3. 每个字首字母组合（如 "麻黄" → "mh"）<br>
-            <b>输入即查，无需点击按钮</b>
+        <!-- 底部：标题 / 状态 / 使用说明 -->
+        <div class="bottom-info">
+            <h1>中药柜位置查询</h1>
+            <div class="status-line" id="statusLine">已加载 <span class="num" id="loadedCount">…</span> 味中药</div>
+            <div class="tips">
+                支持中文关键词（如"麻黄"）、全拼（如"mahuang"）、首字母组合（如"mh"）<br>
+                <b>输入即查，无需点击按钮</b>
+            </div>
         </div>
     </div>
 

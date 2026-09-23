@@ -34,7 +34,7 @@
         countEl.textContent = String(indexed.length);
     }
     if (statusEl) {
-        statusEl.textContent = "数据已加载完毕，输入即可实时查询";
+        statusEl.textContent = "已加载 " + String(indexed.length) + " 味中药 · 输入即查";
     }
 
     // ---------- 工具函数 ----------
@@ -182,7 +182,6 @@
     inputEl.addEventListener("keydown", function (e) {
         if (e.key === "Enter") searchNow();
     });
-    document.getElementById("searchBtn").addEventListener("click", searchNow);
 
     // 打开页面即把焦点放到输入框，可直接开始输入
     inputEl.focus();
